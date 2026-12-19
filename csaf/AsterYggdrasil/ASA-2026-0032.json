@@ -1,0 +1,96 @@
+{
+  "document": {
+    "category": "csaf_security_advisory",
+    "csaf_version": "2.0",
+    "distribution": {
+      "tlp": {
+        "label": "CLEAR"
+      }
+    },
+    "lang": "en",
+    "publisher": {
+      "category": "vendor",
+      "name": "AsterCommunity",
+      "namespace": "https://astercosm.com"
+    },
+    "references": [
+      {
+        "category": "self",
+        "summary": "Advisory ASA-2026-0032 on security.astercosm.com",
+        "url": "https://security.astercosm.com/advisories/AsterYggdrasil/ASA-2026-0032/"
+      }
+    ],
+    "title": "ASA-2026-0032: A revoked launcher token can stay valid in the cache",
+    "tracking": {
+      "current_release_date": "2026-12-19T17:10:36Z",
+      "initial_release_date": "2026-12-19T17:10:36Z",
+      "generator": {
+        "engine": {
+          "name": "astercommunity-security-advisories-generator",
+          "version": "1.0"
+        }
+      },
+      "id": "ASA-2026-0032",
+      "status": "final",
+      "version": "1"
+    }
+  },
+  "product_tree": {
+    "branches": [
+      {
+        "category": "vendor",
+        "name": "AsterCommunity",
+        "branches": [
+          {
+            "category": "product_name",
+            "name": "AsterYggdrasil",
+            "branches": [
+              {
+                "category": "product_version_range",
+                "name": ">= 0.1.0-beta.2, < 0.1.0-beta.3",
+                "product": {
+                  "product_id": "AsterYggdrasil:ASA-2026-0032",
+                  "name": "AsterYggdrasil (>= 0.1.0-beta.2, < 0.1.0-beta.3)"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "vulnerabilities": [
+    {
+      "title": "A revoked launcher token can stay valid in the cache",
+      "description": "ASA-2026-0032\n\n### Impact\n\nLauncher (Yggdrasil) tokens were cached for 60 seconds, and every use wrote the cached copy back. A request that overlapped a revocation (`signout`, `invalidate` or a refresh) could restore the unrevoked copy after the cache was cleared, and regular use kept it alive until the token expired (15 days by default). The holder of such a token could still validate it, join servers and change textures; it could not be refreshed.\n\n### Affected versions\n\nAsterYggdrasil v0.1.0-beta.2. Earlier releases read the token from the database on every use.\n\n### Patches\n\nFixed in v0.1.0-beta.3. Launcher tokens are AsterForge bearer sessions, nothing is cached, and every use reads the session from the database by its token hash.\n\n### Workarounds\n\nAfter revoking a token, clear the token cache; with the in-memory cache, restart the service.",
+      "references": [
+        {
+          "category": "external",
+          "summary": "GitHub advisory",
+          "url": "https://github.com/AsterCommunity/AsterYggdrasil/security/advisories/GHSA-5gwh-wjfp-mj3h"
+        }
+      ],
+      "scores": [
+        {
+          "products": [
+            "AsterYggdrasil:ASA-2026-0032"
+          ],
+          "cvss_v3": {
+            "version": "3.1",
+            "vectorString": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:L/I:L/A:N",
+            "baseScore": 4.8
+          }
+        }
+      ],
+      "remediations": [
+        {
+          "category": "vendor_fix",
+          "details": "Fixed in 0.1.0-beta.3",
+          "product_ids": [
+            "AsterYggdrasil:ASA-2026-0032"
+          ]
+        }
+      ]
+    }
+  ]
+}

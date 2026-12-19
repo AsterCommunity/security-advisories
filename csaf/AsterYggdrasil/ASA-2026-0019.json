@@ -1,0 +1,96 @@
+{
+  "document": {
+    "category": "csaf_security_advisory",
+    "csaf_version": "2.0",
+    "distribution": {
+      "tlp": {
+        "label": "CLEAR"
+      }
+    },
+    "lang": "en",
+    "publisher": {
+      "category": "vendor",
+      "name": "AsterCommunity",
+      "namespace": "https://astercosm.com"
+    },
+    "references": [
+      {
+        "category": "self",
+        "summary": "Advisory ASA-2026-0019 on security.astercosm.com",
+        "url": "https://security.astercosm.com/advisories/AsterYggdrasil/ASA-2026-0019/"
+      }
+    ],
+    "title": "ASA-2026-0019: Server error responses return internal database and SMTP error text",
+    "tracking": {
+      "current_release_date": "2026-12-19T17:10:50Z",
+      "initial_release_date": "2026-12-19T17:10:50Z",
+      "generator": {
+        "engine": {
+          "name": "astercommunity-security-advisories-generator",
+          "version": "1.0"
+        }
+      },
+      "id": "ASA-2026-0019",
+      "status": "final",
+      "version": "1"
+    }
+  },
+  "product_tree": {
+    "branches": [
+      {
+        "category": "vendor",
+        "name": "AsterCommunity",
+        "branches": [
+          {
+            "category": "product_name",
+            "name": "AsterYggdrasil",
+            "branches": [
+              {
+                "category": "product_version_range",
+                "name": ">= 0.1.0-alpha.1, < 0.1.0-beta.3",
+                "product": {
+                  "product_id": "AsterYggdrasil:ASA-2026-0019",
+                  "name": "AsterYggdrasil (>= 0.1.0-alpha.1, < 0.1.0-beta.3)"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "vulnerabilities": [
+    {
+      "title": "Server error responses return internal database and SMTP error text",
+      "description": "ASA-2026-0019\n\n### Impact\n\nOn the REST API (`/api/v1`), server error responses carried the internal error message. For database errors that was the driver's text, and for mail delivery failures the SMTP client's text. A client that triggered a 5xx could read SQL fragments, constraint and table names, rejected values from MySQL duplicate-key errors, database host and connection errors, and SMTP server replies.\n\n### Affected versions\n\nEvery AsterYggdrasil release from v0.1.0-alpha.1 up to and including v0.1.0-beta.2. Mail delivery text needs SMTP to be configured and failing. The Yggdrasil protocol routes are not affected.\n\n### Patches\n\nFixed in v0.1.0-beta.3. Database errors answer a fixed message, and mail delivery errors carry only AsterForge's redacted text (a fixed message and the SMTP reply code). The full text stays in the server log.\n\n### Workarounds\n\nReplace 5xx response bodies from `/api/v1` with a generic body in a reverse proxy. Keep the database and SMTP servers on a private network.",
+      "references": [
+        {
+          "category": "external",
+          "summary": "GitHub advisory",
+          "url": "https://github.com/AsterCommunity/AsterYggdrasil/security/advisories/GHSA-fg5v-295g-hj39"
+        }
+      ],
+      "scores": [
+        {
+          "products": [
+            "AsterYggdrasil:ASA-2026-0019"
+          ],
+          "cvss_v3": {
+            "version": "3.1",
+            "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:N",
+            "baseScore": 5.3
+          }
+        }
+      ],
+      "remediations": [
+        {
+          "category": "vendor_fix",
+          "details": "Fixed in 0.1.0-beta.3",
+          "product_ids": [
+            "AsterYggdrasil:ASA-2026-0019"
+          ]
+        }
+      ]
+    }
+  ]
+}

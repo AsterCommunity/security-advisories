@@ -1,0 +1,93 @@
+---
+import { render } from "astro:content";
+import Footer from "@/components/Footer.astro";
+import Nav from "@/components/Nav.astro";
+import SeverityBadge from "@/components/SeverityBadge.astro";
+import { type Lang, switchPath, t } from "@/i18n/ui";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import { type Advisory, csafUrl, formatDate, ghsaUrl, osvUrl } from "@/lib/advisories";
+
+interface Props {
+	lang: Lang;
+	advisory: Advisory;
+}
+
+const { lang, advisory } = Astro.props;
+const m = t(lang);
+const data = advisory.data;
+const { Content } = await render(advisory);
+
+const meta: Array<[string, string]> = [
+	[m.detail.published, formatDate(data.published)],
+	[m.detail.updated, data.updated ? formatDate(data.updated) : m.detail.none],
+	[m.detail.cvss, data.cvss || m.detail.none],
+	[m.detail.cwes, data.cwes.join(", ") || m.detail.none],
+	[m.detail.affected, data.affected_ranges || m.detail.none],
+	[m.detail.patched, data.patched || m.detail.none],
+	[m.detail.ecosystem, data.ecosystem || m.detail.none],
+	[m.detail.cve, data.cve || m.detail.none],
+];
+---
+
+<BaseLayout lang={lang} title={`${data.id} — ${data.product} · AsterSecurity`} description={data.title} og={`/og/${data.product}/${data.id}.png`}>
+	<Nav lang={lang} />
+	<main id="main" class="mx-auto max-w-4xl px-6 py-12">
+		<a
+			href={switchPath(Astro.url.pathname, lang).replace(/\/advisories\/.*$/, "/#advisories")}
+			class="text-sm text-muted-foreground transition-colors hover:text-foreground"
+		>
+			← {m.detail.back}
+		</a>
+
+		<div class="mt-6 space-y-3">
+			<div class="flex flex-wrap items-center gap-3">
+				<span class="font-mono text-sm text-primary">{data.id}</span>
+				<SeverityBadge severity={data.severity} />
+			</div>
+			<h1 class="text-3xl font-semibold tracking-tight text-balance">{data.title}</h1>
+			<p class="text-sm text-muted-foreground">
+				{data.product} · {formatDate(data.published)}
+			</p>
+		</div>
+
+		<dl class="mt-8 grid grid-cols-1 gap-x-8 gap-y-3 rounded-xl bg-surface-3 p-5 text-sm sm:grid-cols-2">
+			{
+				meta.map(([label, value]) => (
+					<div class="flex gap-2">
+						<dt class="shrink-0 text-muted-foreground">{label}</dt>
+						<dd class="min-w-0 break-words font-mono text-xs leading-6">{value}</dd>
+					</div>
+				))
+			}
+			<div class="flex gap-2 sm:col-span-2">
+				<dt class="shrink-0 text-muted-foreground">{m.detail.ghsa}</dt>
+				<dd class="min-w-0">
+					<a href={ghsaUrl(advisory)} target="_blank" rel="noopener noreferrer" class="break-all font-mono text-xs text-primary hover:underline">
+						{data.ghsa}
+					</a>
+				</dd>
+			</div>
+			<div class="flex gap-2 sm:col-span-2">
+				<dt class="shrink-0 text-muted-foreground">{m.detail.osvRecord}</dt>
+				<dd class="min-w-0">
+					<a href={osvUrl(advisory)} target="_blank" rel="noopener noreferrer" class="break-all font-mono text-xs text-primary hover:underline">
+						osv/{data.product}/{data.id}.json
+					</a>
+				</dd>
+			</div>
+			<div class="flex gap-2 sm:col-span-2">
+				<dt class="shrink-0 text-muted-foreground">{m.detail.csafRecord}</dt>
+				<dd class="min-w-0">
+					<a href={csafUrl(advisory)} target="_blank" rel="noopener noreferrer" class="break-all font-mono text-xs text-primary hover:underline">
+						csaf/{data.product}/{data.id}.json
+					</a>
+				</dd>
+			</div>
+		</dl>
+
+		<article class="prose-advisory mt-10">
+			<Content />
+		</article>
+	</main>
+	<Footer lang={lang} />
+</BaseLayout>

@@ -1,0 +1,96 @@
+{
+  "document": {
+    "category": "csaf_security_advisory",
+    "csaf_version": "2.0",
+    "distribution": {
+      "tlp": {
+        "label": "CLEAR"
+      }
+    },
+    "lang": "en",
+    "publisher": {
+      "category": "vendor",
+      "name": "AsterCommunity",
+      "namespace": "https://astercosm.com"
+    },
+    "references": [
+      {
+        "category": "self",
+        "summary": "Advisory ASA-2026-0017 on security.astercosm.com",
+        "url": "https://security.astercosm.com/advisories/AsterYggdrasil/ASA-2026-0017/"
+      }
+    ],
+    "title": "ASA-2026-0017: Email-change link stays valid after the confirmed address changes",
+    "tracking": {
+      "current_release_date": "2026-12-19T17:28:56Z",
+      "initial_release_date": "2026-12-19T17:28:56Z",
+      "generator": {
+        "engine": {
+          "name": "astercommunity-security-advisories-generator",
+          "version": "1.0"
+        }
+      },
+      "id": "ASA-2026-0017",
+      "status": "final",
+      "version": "1"
+    }
+  },
+  "product_tree": {
+    "branches": [
+      {
+        "category": "vendor",
+        "name": "AsterCommunity",
+        "branches": [
+          {
+            "category": "product_name",
+            "name": "AsterYggdrasil",
+            "branches": [
+              {
+                "category": "product_version_range",
+                "name": ">= 0.1.0-alpha.1, < 0.1.0-beta.3",
+                "product": {
+                  "product_id": "AsterYggdrasil:ASA-2026-0017",
+                  "name": "AsterYggdrasil (>= 0.1.0-alpha.1, < 0.1.0-beta.3)"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "vulnerabilities": [
+    {
+      "title": "Email-change link stays valid after the confirmed address changes",
+      "description": "ASA-2026-0017\n\n### Impact\n\nAn email-change link was bound only to its target address, and confirming it checked only that the target was still the pending address. If the account's confirmed address changed by another path while a change was pending, for example an administrator restoring a compromised account's email, the attacker's earlier link still moved the account to the attacker's address, and a password reset then took the account again. Resending the link worked the same way.\n\n### Affected versions\n\nEvery AsterYggdrasil release from v0.1.0-alpha.1 up to and including v0.1.0-beta.2, with self-service email change. The attacker must have held a session of the account long enough to request a change, and the confirmed address must change by another path before the link expires (one day by default).\n\n### Patches\n\nFixed in v0.1.0-beta.3. Every change of the confirmed address, including an administrator's, cancels the pending email change and invalidates its links; an administrator's change also ends the account's sessions. Confirming a change requires a signed-in session of the account and a link for the current pending address.\n\n### Workarounds\n\nWhen restoring a compromised account's email, also clear its pending email and delete its unused email-change verification tokens, and revoke the account's sessions.",
+      "references": [
+        {
+          "category": "external",
+          "summary": "GitHub advisory",
+          "url": "https://github.com/AsterCommunity/AsterYggdrasil/security/advisories/GHSA-258m-hwm5-xm7q"
+        }
+      ],
+      "scores": [
+        {
+          "products": [
+            "AsterYggdrasil:ASA-2026-0017"
+          ],
+          "cvss_v3": {
+            "version": "3.1",
+            "vectorString": "CVSS:3.1/AV:N/AC:H/PR:L/UI:N/S:U/C:H/I:H/A:N",
+            "baseScore": 6.8
+          }
+        }
+      ],
+      "remediations": [
+        {
+          "category": "vendor_fix",
+          "details": "Fixed in 0.1.0-beta.3",
+          "product_ids": [
+            "AsterYggdrasil:ASA-2026-0017"
+          ]
+        }
+      ]
+    }
+  ]
+}

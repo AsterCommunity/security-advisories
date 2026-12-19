@@ -1,0 +1,47 @@
+{
+  "schema_version": "1.6.2",
+  "id": "GHSA-fg5v-295g-hj39",
+  "modified": "2026-12-19T17:10:50Z",
+  "published": "2026-12-19T17:10:50Z",
+  "aliases": [
+    "ASA-2026-0019"
+  ],
+  "summary": "Server error responses return internal database and SMTP error text",
+  "details": "ASA-2026-0019\n\n### Impact\n\nOn the REST API (`/api/v1`), server error responses carried the internal error message. For database errors that was the driver's text, and for mail delivery failures the SMTP client's text. A client that triggered a 5xx could read SQL fragments, constraint and table names, rejected values from MySQL duplicate-key errors, database host and connection errors, and SMTP server replies.\n\n### Affected versions\n\nEvery AsterYggdrasil release from v0.1.0-alpha.1 up to and including v0.1.0-beta.2. Mail delivery text needs SMTP to be configured and failing. The Yggdrasil protocol routes are not affected.\n\n### Patches\n\nFixed in v0.1.0-beta.3. Database errors answer a fixed message, and mail delivery errors carry only AsterForge's redacted text (a fixed message and the SMTP reply code). The full text stays in the server log.\n\n### Workarounds\n\nReplace 5xx response bodies from `/api/v1` with a generic body in a reverse proxy. Keep the database and SMTP servers on a private network.",
+  "severity": [
+    {
+      "type": "CVSS_V3",
+      "score": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:N"
+    }
+  ],
+  "affected": [
+    {
+      "package": {
+        "name": "AsterYggdrasil",
+        "ecosystem": "AsterYggdrasil"
+      },
+      "ranges": [
+        {
+          "type": "ECOSYSTEM",
+          "events": [
+            {
+              "introduced": "0.1.0-alpha.1"
+            },
+            {
+              "fixed": "0.1.0-beta.3"
+            }
+          ]
+        }
+      ],
+      "database_specific": {
+        "source": "GHSA-fg5v-295g-hj39"
+      }
+    }
+  ],
+  "database_specific": {
+    "advisory_url": "https://github.com/AsterCommunity/AsterYggdrasil/security/advisories/GHSA-fg5v-295g-hj39",
+    "cwes": [
+      "CWE-209"
+    ]
+  }
+}

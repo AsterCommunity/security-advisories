@@ -1,0 +1,96 @@
+{
+  "document": {
+    "category": "csaf_security_advisory",
+    "csaf_version": "2.0",
+    "distribution": {
+      "tlp": {
+        "label": "CLEAR"
+      }
+    },
+    "lang": "en",
+    "publisher": {
+      "category": "vendor",
+      "name": "AsterCommunity",
+      "namespace": "https://astercosm.com"
+    },
+    "references": [
+      {
+        "category": "self",
+        "summary": "Advisory ASA-2026-0002 on security.astercosm.com",
+        "url": "https://security.astercosm.com/advisories/AsterDrive/ASA-2026-0002/"
+      }
+    ],
+    "title": "ASA-2026-0002: Account takeover through the external-auth email verification link",
+    "tracking": {
+      "current_release_date": "2026-12-19T16:58:26Z",
+      "initial_release_date": "2026-12-19T16:58:26Z",
+      "generator": {
+        "engine": {
+          "name": "astercommunity-security-advisories-generator",
+          "version": "1.0"
+        }
+      },
+      "id": "ASA-2026-0002",
+      "status": "final",
+      "version": "1"
+    }
+  },
+  "product_tree": {
+    "branches": [
+      {
+        "category": "vendor",
+        "name": "AsterCommunity",
+        "branches": [
+          {
+            "category": "product_name",
+            "name": "AsterDrive",
+            "branches": [
+              {
+                "category": "product_version_range",
+                "name": ">= 0.2.0-beta.1, < 0.7.2",
+                "product": {
+                  "product_id": "AsterDrive:ASA-2026-0002",
+                  "name": "AsterDrive (>= 0.2.0-beta.1, < 0.7.2)"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "vulnerabilities": [
+    {
+      "title": "Account takeover through the external-auth email verification link",
+      "description": "ASA-2026-0002\n\n### Impact\n\nAn attacker with any not-yet-linked identity at an enabled external-auth provider can link that identity to another user's account. The attacker starts the external-auth email verification flow with the victim's address, and the site mails the victim a genuine verification link. If the victim clicks it, from any browser, the attacker's provider identity is linked to the victim's account, and the attacker can sign in as the victim through the provider from then on. The confirmation was not bound to the browser that started the flow, and a confirmed address that belonged to an existing account was linked immediately. The same direct-link design let a correct password on the password-link endpoint create a persistent provider login. The result is a full, persistent account takeover (files, shares, WebDAV accounts, admin rights if the victim is an administrator). Accounts protected by MFA are not taken over: they keep a planted foreign identity link that survives even if MFA is turned off later.\n\n### Affected versions\n\nEvery AsterDrive release from v0.2.0-beta.1 up to and including v0.7.1. At least one external-auth provider must be enabled and able to run the email-verification flow, and the victim's account must be active and verified.\n\n### Patches\n\nFixed in AsterDrive v0.7.2 (public PR #750). Recovery flows now carry a browser binding: starting the verification, confirming it and the password link all require the browser that started the flow. Confirming an address that belongs to an existing account no longer links it directly; the account owner is asked to sign in with their own credentials first, and the link completes only inside the full-authentication step, after MFA when configured. Flows started before the upgrade fail closed.\n\n### Workarounds\n\nUpgrade to v0.7.2 or later (v0.7.3 recommended). Until then, disable external-auth providers or require MFA for all users: MFA blocks the final sign-in step. Keep automatic linking by verified email off. Ask users not to click external-auth confirmation mails they did not trigger. After upgrading, administrators should review linked external identities for entries created through email verification before the upgrade (audit action UserExternalAuthLink) and ask affected users to check their linked identities.",
+      "references": [
+        {
+          "category": "external",
+          "summary": "GitHub advisory",
+          "url": "https://github.com/AsterCommunity/AsterDrive/security/advisories/GHSA-jhc6-6wjf-fwq2"
+        }
+      ],
+      "scores": [
+        {
+          "products": [
+            "AsterDrive:ASA-2026-0002"
+          ],
+          "cvss_v3": {
+            "version": "3.1",
+            "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:H/I:H/A:H",
+            "baseScore": 8.8
+          }
+        }
+      ],
+      "remediations": [
+        {
+          "category": "vendor_fix",
+          "details": "Fixed in 0.7.2",
+          "product_ids": [
+            "AsterDrive:ASA-2026-0002"
+          ]
+        }
+      ]
+    }
+  ]
+}

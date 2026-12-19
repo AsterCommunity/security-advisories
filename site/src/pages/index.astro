@@ -1,0 +1,55 @@
+---
+import AdvisoryList from "@/components/AdvisoryList.astro";
+import Footer from "@/components/Footer.astro";
+import Nav from "@/components/Nav.astro";
+import { PROJECTION_URL, t } from "@/i18n/ui";
+import BaseLayout from "@/layouts/BaseLayout.astro";
+import { advisoriesByProduct, PRODUCT_ORDER } from "@/lib/advisories";
+
+const lang = "en" as const;
+const m = t(lang);
+const byProduct = await advisoriesByProduct();
+---
+
+<BaseLayout lang={lang}>
+	<Nav lang={lang} />
+	<main id="main" class="mx-auto max-w-6xl px-6">
+		<section class="py-16 sm:py-20">
+			<div class="max-w-3xl">
+				<p class="text-sm font-medium text-primary">{m.nav.advisories}</p>
+				<h1 class="mt-3 text-4xl font-semibold tracking-tight text-balance sm:text-5xl">
+					{m.hero.title}
+				</h1>
+				<p class="mt-5 text-lg leading-relaxed text-muted-foreground">
+					{m.hero.subtitle}
+				</p>
+				<p class="mt-4 text-sm text-muted-foreground">
+					<a href={`${PROJECTION_URL}/tree/main/osv`} target="_blank" rel="noopener noreferrer" class="text-primary hover:underline">
+						{m.hero.osv}
+					</a>
+					{lang === "zh" ? "——" : "—"} {m.hero.osvNote}
+					{" · "}
+					<a href={`${PROJECTION_URL}/tree/main/csaf`} target="_blank" rel="noopener noreferrer" class="text-primary hover:underline">
+						{m.hero.csaf}
+					</a>
+					{lang === "zh" ? "——" : "—"} {m.hero.csafNote}
+				</p>
+			</div>
+		</section>
+
+		<section id="advisories" class="space-y-14 pb-24">
+			{
+				PRODUCT_ORDER.map((product) => (
+					<div class="space-y-4">
+						<div class="flex items-baseline justify-between">
+							<h2 class="text-xl font-semibold tracking-tight">{product}</h2>
+							<span class="text-xs text-muted-foreground">{byProduct.get(product)!.length}</span>
+						</div>
+						<AdvisoryList lang={lang} advisories={byProduct.get(product)!} />
+					</div>
+				))
+			}
+		</section>
+	</main>
+	<Footer lang={lang} />
+</BaseLayout>

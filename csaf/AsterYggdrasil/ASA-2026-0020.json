@@ -1,0 +1,96 @@
+{
+  "document": {
+    "category": "csaf_security_advisory",
+    "csaf_version": "2.0",
+    "distribution": {
+      "tlp": {
+        "label": "CLEAR"
+      }
+    },
+    "lang": "en",
+    "publisher": {
+      "category": "vendor",
+      "name": "AsterCommunity",
+      "namespace": "https://astercosm.com"
+    },
+    "references": [
+      {
+        "category": "self",
+        "summary": "Advisory ASA-2026-0020 on security.astercosm.com",
+        "url": "https://security.astercosm.com/advisories/AsterYggdrasil/ASA-2026-0020/"
+      }
+    ],
+    "title": "ASA-2026-0020: Profile names that differ only in case can coexist on SQLite and PostgreSQL",
+    "tracking": {
+      "current_release_date": "2026-12-19T17:10:01Z",
+      "initial_release_date": "2026-12-19T17:10:01Z",
+      "generator": {
+        "engine": {
+          "name": "astercommunity-security-advisories-generator",
+          "version": "1.0"
+        }
+      },
+      "id": "ASA-2026-0020",
+      "status": "final",
+      "version": "1"
+    }
+  },
+  "product_tree": {
+    "branches": [
+      {
+        "category": "vendor",
+        "name": "AsterCommunity",
+        "branches": [
+          {
+            "category": "product_name",
+            "name": "AsterYggdrasil",
+            "branches": [
+              {
+                "category": "product_version_range",
+                "name": ">= 0.1.0-alpha.1, < 0.1.0-beta.3",
+                "product": {
+                  "product_id": "AsterYggdrasil:ASA-2026-0020",
+                  "name": "AsterYggdrasil (>= 0.1.0-alpha.1, < 0.1.0-beta.3)"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "vulnerabilities": [
+    {
+      "title": "Profile names that differ only in case can coexist on SQLite and PostgreSQL",
+      "description": "ASA-2026-0020\n\n### Impact\n\nOn SQLite and PostgreSQL, two Minecraft profiles whose names differ only in case can coexist, because names are compared with the database's default rule; on MySQL the default collation ignores case, so those instances are not affected. The result is impersonation in chat and player lists, and game-server plugins that key data by player name can misdirect permissions, balance or property to whoever registered the case variant. An operator granting whitelist or operator rights by name may add the other player's UUID. The attacker does not get access to the victim's AsterYggdrasil account.\n\n### Affected versions\n\nEvery AsterYggdrasil release up to and including v0.1.0-beta.2, on the SQLite and PostgreSQL backends. MySQL with its default collation is not affected.\n\n### Patches\n\nPlanned for v0.1.0-beta.3. The fix stores a canonical lowercase name key with a unique index and uses it for creation, rename, lookup and profile-name login on all three databases; the displayed name keeps the player's own spelling.\n\n### Workarounds\n\nCheck for profile names that differ only in case and rename them. Grant whitelist and operator rights by UUID. Close open registration if impersonation is a concern.",
+      "references": [
+        {
+          "category": "external",
+          "summary": "GitHub advisory",
+          "url": "https://github.com/AsterCommunity/AsterYggdrasil/security/advisories/GHSA-3rc4-hmp7-v6rg"
+        }
+      ],
+      "scores": [
+        {
+          "products": [
+            "AsterYggdrasil:ASA-2026-0020"
+          ],
+          "cvss_v3": {
+            "version": "3.1",
+            "vectorString": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:C/C:L/I:L/A:N",
+            "baseScore": 6.4
+          }
+        }
+      ],
+      "remediations": [
+        {
+          "category": "vendor_fix",
+          "details": "Fixed in 0.1.0-beta.3",
+          "product_ids": [
+            "AsterYggdrasil:ASA-2026-0020"
+          ]
+        }
+      ]
+    }
+  ]
+}

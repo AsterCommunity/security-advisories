@@ -1,0 +1,89 @@
+/**
+ * AsterSecurity 站点设计 token —— AsterCommunity 组织级安全门户。
+ *
+ * 色板事实源：www.astercosm.com monorepo 的 apps/www/src/styles/tokens.css
+ * （D9 骨架 + ESAP 三色 accent，org 门面色板）。本站是组织级站点而非单一产品，
+ * 不引入某个产品的品牌色相（D9 蓝归 Drive、teal 归 Forge、emerald 归 Yggdrasil），
+ * 沿用 org 门面色板，色值不发明；www 侧变更时手工同步本文件。
+ *
+ * 追加语义：severity 三档映射到既有 token 值，不发明新色值——
+ * high/critical 取通用 destructive 红（oklch(0.577 0.245 27.325)，org 各站通用），
+ * medium 取 --esap-yellow-strong，low 取 --esap-blue-strong。
+ */
+
+:root {
+	color-scheme: light;
+
+	/* D9 骨架：明度台阶与中性层（同步自 apps/www） */
+	--surface-1: oklch(0.986 0.002 255);
+	--surface-2: oklch(0.955 0.004 255);
+	--surface-3: oklch(1 0 0);
+
+	--foreground: oklch(0.205 0.012 255);
+	--muted: oklch(0.955 0.004 255);
+	--muted-foreground: oklch(0.485 0.018 255);
+
+	/* primary：ESAP 蓝族深档（≈ #176fbd），浅底下白字对比合格 */
+	--primary: oklch(0.52 0.126 256);
+	--primary-foreground: oklch(0.985 0 0);
+	--accent: oklch(0.955 0.016 258);
+	--accent-foreground: oklch(0.235 0.04 258);
+
+	--border: oklch(0.885 0.006 255);
+	--ring: oklch(0.56 0.15 256);
+
+	--radius: 0.75rem;
+
+	/* ESAP 三色 accent（WeAreESAP 品牌色） */
+	--esap-yellow: #ffd93d;
+	--esap-pink: #ff69b4;
+	--esap-blue: #4da6ff;
+	/* strong 档：浅底上文文字/小元素用深色变体 */
+	--esap-yellow-strong: #a87900;
+	--esap-pink-strong: #c72f82;
+	--esap-blue-strong: #176fbd;
+
+	/* severity 语义档（映射既有值，见文件头） */
+	--severity-high: oklch(0.577 0.245 27.325);
+	--severity-medium: var(--esap-yellow-strong);
+	--severity-low: var(--esap-blue-strong);
+	--severity-neutral: var(--muted-foreground);
+}
+
+.dark {
+	color-scheme: dark;
+
+	/* D9 暖夜色：中性层 hue 65（暖炭棕），chroma 压低避免发黄 */
+	--surface-1: oklch(0.16 0.008 65);
+	--surface-2: oklch(0.19 0.009 65);
+	--surface-3: oklch(0.235 0.01 65);
+
+	--foreground: oklch(0.952 0.006 80);
+	--muted: oklch(0.29 0.011 65);
+	--muted-foreground: oklch(0.715 0.018 75);
+
+	/* primary：ESAP 蓝族浅档（≈ #66b3ff），深底下深字对比合格 */
+	--primary: oklch(0.755 0.115 248);
+	--primary-foreground: oklch(0.15 0.01 65);
+	--accent: oklch(0.315 0.016 70);
+	--accent-foreground: oklch(0.96 0.008 80);
+
+	/* frameless：仅输入框、hairline、浮层保留必要边界 */
+	--border: oklch(1 0 0 / 14%);
+	--ring: oklch(0.755 0.115 248);
+
+	/* ESAP 三色 accent 深色适配（WeAreESAP dark 变体） */
+	--esap-yellow: #ffed4e;
+	--esap-pink: #ff85c8;
+	--esap-blue: #66b3ff;
+	/* strong 档在深底下即本体（调亮后已适合文字） */
+	--esap-yellow-strong: var(--esap-yellow);
+	--esap-pink-strong: var(--esap-pink);
+	--esap-blue-strong: var(--esap-blue);
+
+	/* severity：深底下 high 提亮一档保对比，medium/low 用本体 */
+	--severity-high: oklch(0.706 0.19 25.9);
+	--severity-medium: var(--esap-yellow-strong);
+	--severity-low: var(--esap-blue-strong);
+	--severity-neutral: var(--muted-foreground);
+}

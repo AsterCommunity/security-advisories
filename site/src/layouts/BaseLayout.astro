@@ -1,0 +1,92 @@
+---
+import "@/styles/global.css";
+import { defaultLang, switchPath, type Lang, t } from "@/i18n/ui";
+
+interface Props {
+	lang: Lang;
+	title?: string;
+	description?: string;
+	og?: string;
+}
+
+const { lang, title, description, og } = Astro.props;
+const messages = t(lang);
+const pageTitle = title ?? messages.meta.title;
+const pageDescription = description ?? messages.meta.description;
+
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const enUrl = new URL(switchPath(Astro.url.pathname, "en"), Astro.site);
+const zhUrl = new URL(switchPath(Astro.url.pathname, "zh"), Astro.site);
+const ogImage = new URL(og ?? "/og.png", Astro.site);
+---
+
+<!doctype html>
+<html lang={lang === "zh" ? "zh-CN" : "en"}>
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<title>{pageTitle}</title>
+		<meta name="description" content={pageDescription} />
+
+		<link rel="canonical" href={canonical} />
+		<link rel="alternate" hreflang="en" href={enUrl} />
+		<link rel="alternate" hreflang="zh-CN" href={zhUrl} />
+		<link rel="alternate" hreflang="x-default" href={enUrl} />
+
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+		<link rel="alternate" type="application/rss+xml" title="AsterCommunity security advisories" href="/rss.xml" />
+		<meta name="theme-color" media="(prefers-color-scheme: light)" content="#176fbd" />
+		<meta name="theme-color" media="(prefers-color-scheme: dark)" content="#292524" />
+
+		<meta property="og:type" content="website" />
+		<meta property="og:site_name" content="AsterSecurity" />
+		<meta property="og:title" content={pageTitle} />
+		<meta property="og:description" content={pageDescription} />
+		<meta property="og:url" content={canonical} />
+		<meta property="og:image" content={ogImage} />
+		<meta property="og:locale" content={lang === "zh" ? "zh_CN" : "en_US"} />
+
+		{/* 主题：localStorage 手动覆盖 > 跟随系统。inline 防 FOUC */}
+		<script is:inline>
+			(() => {
+				document.documentElement.classList.add("js");
+				const stored = localStorage.getItem("theme");
+				const systemDark = matchMedia("(prefers-color-scheme: dark)").matches;
+				document.documentElement.classList.toggle(
+					"dark",
+					stored ? stored === "dark" : systemDark,
+				);
+			})();
+		</script>
+		{
+			/* 语言自动切换：仅默认语言页探测。显式手动选择优先；未选择过时按浏览器语言跳一次 */
+		}
+		{
+			lang === defaultLang && (
+				<script is:inline>
+					(() => {
+						// 保持当前页跳转：/advisories/... -> /zh/advisories/...，不回首页
+						const toZh = (path) => (path === "/" ? "/zh/" : `/zh${path}`);
+						const pref = localStorage.getItem("lang");
+						if (pref === "zh") {
+							location.replace(toZh(location.pathname));
+							return;
+						}
+						if (!pref && navigator.language.toLowerCase().startsWith("zh")) {
+							location.replace(toZh(location.pathname));
+						}
+					})();
+				</script>
+			)
+		}
+	</head>
+	<body>
+		<a
+			href="#main"
+			class="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-surface-3 focus:px-4 focus:py-2 focus:text-sm"
+		>
+			{messages.a11y.skipToContent}
+		</a>
+		<slot />
+	</body>
+</html>

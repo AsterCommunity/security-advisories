@@ -1,0 +1,5 @@
+Contact: mailto:report@astercosm.com
+Expires: 2027-06-30T00:00:00.000Z
+Preferred-Languages: en, zh
+Canonical: https://security.astercosm.com/.well-known/security.txt
+Policy: https://github.com/AsterCommunity/security-advisories

@@ -1,0 +1,67 @@
+name: Regenerate advisories
+
+on:
+  schedule:
+    # 03:30 UTC daily, after the product repositories' working hours.
+    - cron: "30 3 * * *"
+  workflow_dispatch:
+
+# The GITHUB_TOKEN stays scoped to this repository: contents/pull-requests
+# write is needed to deliver the regeneration pull request here, and the
+# token cannot reach any other repository. Reading the advisories goes
+# through the reader App token instead.
+permissions:
+  contents: write
+  pull-requests: write
+
+env:
+  ASTER_BOT_BRANCH_PREFIX: bot/regen
+
+jobs:
+  regenerate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+
+      - name: Mint the reader token for the product repositories
+        id: reader
+        uses: actions/create-github-app-token@fee1f7d63c2ff003460e3d139729b119787bc349
+        with:
+          app-id: ${{ secrets.ASTER_SECURITY_APP_ID }}
+          private-key: ${{ secrets.ASTER_SECURITY_PRIVATE_KEY }}
+          owner: AsterCommunity
+          repositories: AsterDrive,AsterYggdrasil,AsterForge,aster-automation
+
+      - name: Check for drift
+        id: check
+        env:
+          GH_TOKEN: ${{ steps.reader.outputs.token }}
+        run: |
+          if python3 -I scripts/generate.py --check; then
+            echo "drift=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "drift=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Regenerate
+        if: steps.check.outputs.drift == 'true'
+        env:
+          GH_TOKEN: ${{ steps.reader.outputs.token }}
+        run: python3 -I scripts/generate.py
+
+      - name: Open a pull request with the regenerated projection
+        if: steps.check.outputs.drift == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          BRANCH="bot/regen-$(date -u +%Y%m%d)"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$BRANCH"
+          git commit -am "chore: regenerate the advisory projection" --no-verify
+          git push origin "$BRANCH"
+          gh pr create \
+            --head "$BRANCH" \
+            --title "chore: regenerate the advisory projection ($(date -u +%Y-%m-%d))" \
+            --body "Automated regeneration from the published GitHub security advisories. See the changed files for what moved. Merge to apply; content edits belong on the product repositories' advisory pages, not here." \
+            --fill-first

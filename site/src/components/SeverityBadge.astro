@@ -1,0 +1,20 @@
+---
+import { asSeverity, severityColor } from "@/lib/advisories";
+
+interface Props {
+	severity: string;
+}
+
+const { severity } = Astro.props;
+const level = asSeverity(severity);
+const color = severityColor(level);
+const label = severity.charAt(0).toUpperCase() + severity.slice(1);
+---
+
+<span
+	class="inline-flex items-center gap-1.5 rounded-full bg-surface-2 px-2.5 py-0.5 text-xs font-medium"
+	style={`color: ${color};`}
+>
+	<span class="size-1.5 rounded-full" style={`background-color: ${color};`} aria-hidden="true"></span>
+	{label}
+</span>

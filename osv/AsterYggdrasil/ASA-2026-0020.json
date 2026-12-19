@@ -1,0 +1,47 @@
+{
+  "schema_version": "1.6.2",
+  "id": "GHSA-3rc4-hmp7-v6rg",
+  "modified": "2026-12-19T17:10:01Z",
+  "published": "2026-12-19T17:10:01Z",
+  "aliases": [
+    "ASA-2026-0020"
+  ],
+  "summary": "Profile names that differ only in case can coexist on SQLite and PostgreSQL",
+  "details": "ASA-2026-0020\n\n### Impact\n\nOn SQLite and PostgreSQL, two Minecraft profiles whose names differ only in case can coexist, because names are compared with the database's default rule; on MySQL the default collation ignores case, so those instances are not affected. The result is impersonation in chat and player lists, and game-server plugins that key data by player name can misdirect permissions, balance or property to whoever registered the case variant. An operator granting whitelist or operator rights by name may add the other player's UUID. The attacker does not get access to the victim's AsterYggdrasil account.\n\n### Affected versions\n\nEvery AsterYggdrasil release up to and including v0.1.0-beta.2, on the SQLite and PostgreSQL backends. MySQL with its default collation is not affected.\n\n### Patches\n\nPlanned for v0.1.0-beta.3. The fix stores a canonical lowercase name key with a unique index and uses it for creation, rename, lookup and profile-name login on all three databases; the displayed name keeps the player's own spelling.\n\n### Workarounds\n\nCheck for profile names that differ only in case and rename them. Grant whitelist and operator rights by UUID. Close open registration if impersonation is a concern.",
+  "severity": [
+    {
+      "type": "CVSS_V3",
+      "score": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:C/C:L/I:L/A:N"
+    }
+  ],
+  "affected": [
+    {
+      "package": {
+        "name": "AsterYggdrasil",
+        "ecosystem": "AsterYggdrasil"
+      },
+      "ranges": [
+        {
+          "type": "ECOSYSTEM",
+          "events": [
+            {
+              "introduced": "0.1.0-alpha.1"
+            },
+            {
+              "fixed": "0.1.0-beta.3"
+            }
+          ]
+        }
+      ],
+      "database_specific": {
+        "source": "GHSA-3rc4-hmp7-v6rg"
+      }
+    }
+  ],
+  "database_specific": {
+    "advisory_url": "https://github.com/AsterCommunity/AsterYggdrasil/security/advisories/GHSA-3rc4-hmp7-v6rg",
+    "cwes": [
+      "CWE-178"
+    ]
+  }
+}

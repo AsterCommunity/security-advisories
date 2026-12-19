@@ -1,0 +1,96 @@
+{
+  "document": {
+    "category": "csaf_security_advisory",
+    "csaf_version": "2.0",
+    "distribution": {
+      "tlp": {
+        "label": "CLEAR"
+      }
+    },
+    "lang": "en",
+    "publisher": {
+      "category": "vendor",
+      "name": "AsterCommunity",
+      "namespace": "https://astercosm.com"
+    },
+    "references": [
+      {
+        "category": "self",
+        "summary": "Advisory ASA-2026-0034 on security.astercosm.com",
+        "url": "https://security.astercosm.com/advisories/AsterYggdrasil/ASA-2026-0034/"
+      }
+    ],
+    "title": "ASA-2026-0034: Signing out one session leaves its access token valid until it expires",
+    "tracking": {
+      "current_release_date": "2026-12-19T17:11:30Z",
+      "initial_release_date": "2026-12-19T17:11:30Z",
+      "generator": {
+        "engine": {
+          "name": "astercommunity-security-advisories-generator",
+          "version": "1.0"
+        }
+      },
+      "id": "ASA-2026-0034",
+      "status": "final",
+      "version": "1"
+    }
+  },
+  "product_tree": {
+    "branches": [
+      {
+        "category": "vendor",
+        "name": "AsterCommunity",
+        "branches": [
+          {
+            "category": "product_name",
+            "name": "AsterYggdrasil",
+            "branches": [
+              {
+                "category": "product_version_range",
+                "name": ">= 0.1.0-alpha.1, < 0.1.0-beta.3",
+                "product": {
+                  "product_id": "AsterYggdrasil:ASA-2026-0034",
+                  "name": "AsterYggdrasil (>= 0.1.0-alpha.1, < 0.1.0-beta.3)"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "vulnerabilities": [
+    {
+      "title": "Signing out one session leaves its access token valid until it expires",
+      "description": "ASA-2026-0034\n\n### Impact\n\nSigning out one session, or using \"sign out other sessions\", marked the session rows revoked but did not change the account's session version, and requests checked only the access token's signature, the account status and the session version, never the session row. An access token stolen from a session the owner signed out kept working until it expired. Its refresh token was revoked, so the access could not be extended.\n\n### Affected versions\n\nEvery AsterYggdrasil release from v0.1.0-alpha.1 up to and including v0.1.0-beta.2. The window is the access-token lifetime, 900 seconds by default.\n\n### Patches\n\nFixed in v0.1.0-beta.3. Every authenticated request reads its session and refuses a revoked or expired one, so signing out a session takes effect immediately.\n\n### Workarounds\n\nAfter a suspected takeover, use \"sign out everywhere\" or change the password; both take effect at once. Administrators can lower `auth_access_token_ttl_secs` to shorten the window.",
+      "references": [
+        {
+          "category": "external",
+          "summary": "GitHub advisory",
+          "url": "https://github.com/AsterCommunity/AsterYggdrasil/security/advisories/GHSA-8gqw-8q97-3r2h"
+        }
+      ],
+      "scores": [
+        {
+          "products": [
+            "AsterYggdrasil:ASA-2026-0034"
+          ],
+          "cvss_v3": {
+            "version": "3.1",
+            "vectorString": "CVSS:3.1/AV:N/AC:H/PR:L/UI:N/S:U/C:L/I:L/A:N",
+            "baseScore": 4.2
+          }
+        }
+      ],
+      "remediations": [
+        {
+          "category": "vendor_fix",
+          "details": "Fixed in 0.1.0-beta.3",
+          "product_ids": [
+            "AsterYggdrasil:ASA-2026-0034"
+          ]
+        }
+      ]
+    }
+  ]
+}

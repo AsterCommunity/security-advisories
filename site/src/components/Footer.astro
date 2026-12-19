@@ -1,0 +1,39 @@
+---
+import { GITHUB_ORG_URL, PROJECTION_URL, type Lang, t, WWW_URL } from "@/i18n/ui";
+
+interface Props {
+	lang: Lang;
+}
+
+const { lang } = Astro.props;
+const m = t(lang);
+---
+
+<footer class="bg-surface-2">
+	{/* 品牌双色 hairline：与组织门面同款收尾 */}
+	<div aria-hidden="true" class="h-px bg-gradient-to-r from-primary to-esap-blue"></div>
+
+	<div class="mx-auto flex max-w-6xl flex-col gap-6 px-6 py-12 sm:flex-row sm:items-center sm:justify-between">
+		<div class="flex items-center gap-2.5">
+			<img src="/favicon.svg" alt="" class="size-8" draggable="false" />
+			<div>
+				<p class="text-sm font-semibold tracking-tight">AsterSecurity</p>
+				<p class="text-sm text-muted-foreground">{m.footer.tagline}</p>
+			</div>
+		</div>
+
+		<div class="flex items-center gap-6 text-sm text-muted-foreground">
+			<a href={WWW_URL} class="transition-colors hover:text-foreground">AsterCosmos</a>
+			<a href={PROJECTION_URL} target="_blank" rel="noopener noreferrer" class="transition-colors hover:text-foreground">
+				GitHub
+			</a>
+			<a href="/rss.xml" class="transition-colors hover:text-foreground">RSS</a>
+			<a href={`${PROJECTION_URL}/tree/main/csaf`} target="_blank" rel="noopener noreferrer" class="transition-colors hover:text-foreground">CSAF</a>
+		</div>
+	</div>
+	<div class="mx-auto max-w-6xl space-y-1 px-6 pb-8 text-xs text-muted-foreground">
+		<p>{m.footer.reportNote}</p>
+		<p>{m.footer.copyright} · {m.footer.license}</p>
+		<p>{GITHUB_ORG_URL}</p>
+	</div>
+</footer>

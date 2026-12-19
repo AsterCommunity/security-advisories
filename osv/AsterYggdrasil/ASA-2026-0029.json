@@ -1,0 +1,47 @@
+{
+  "schema_version": "1.6.2",
+  "id": "GHSA-3mqg-4v62-hf8c",
+  "modified": "2026-12-19T17:09:24Z",
+  "published": "2026-12-19T17:09:24Z",
+  "aliases": [
+    "ASA-2026-0029"
+  ],
+  "summary": "An operator with the users permission can become administrator",
+  "details": "ASA-2026-0029\n\n### Impact\n\nThe user administration routes check only that the caller may use the admin area, not what the caller may do to whom. An operator account with the users permission could make any account an administrator, their own included, and set the password or email of any account, which yields full administrative access to settings, secrets, external sign-in providers and every account. Instances without operator accounts are not affected.\n\n### Affected versions\n\nAsterYggdrasil v0.1.0-alpha.6, the first release with scoped operators, through v0.1.0-beta.2.\n\n### Patches\n\nFixed in v0.1.0-beta.3. An operator manages ordinary users only: operators cannot change any account's role or permissions, can create and invite ordinary users only, cannot act on an administrator or another operator, and receive no settings access. Administrators may change each other; only removing the last active administrator is refused.\n\n### Workarounds\n\nRemove the users, settings and external-auth permissions from operators who should not be administrators, and review the audit log for role, password and email changes made by operators and the list of administrators.",
+  "severity": [
+    {
+      "type": "CVSS_V3",
+      "score": "CVSS:3.1/AV:N/AC:L/PR:H/UI:N/S:U/C:H/I:H/A:H"
+    }
+  ],
+  "affected": [
+    {
+      "package": {
+        "name": "AsterYggdrasil",
+        "ecosystem": "AsterYggdrasil"
+      },
+      "ranges": [
+        {
+          "type": "ECOSYSTEM",
+          "events": [
+            {
+              "introduced": "0.1.0-alpha.6"
+            },
+            {
+              "fixed": "0.1.0-beta.3"
+            }
+          ]
+        }
+      ],
+      "database_specific": {
+        "source": "GHSA-3mqg-4v62-hf8c"
+      }
+    }
+  ],
+  "database_specific": {
+    "advisory_url": "https://github.com/AsterCommunity/AsterYggdrasil/security/advisories/GHSA-3mqg-4v62-hf8c",
+    "cwes": [
+      "CWE-269"
+    ]
+  }
+}

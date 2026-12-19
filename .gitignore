@@ -1,0 +1,4 @@
+__pycache__/
+.DS_Store
+site/public/og/
+site/public/og.png

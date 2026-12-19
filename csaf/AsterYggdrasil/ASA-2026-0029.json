@@ -1,0 +1,96 @@
+{
+  "document": {
+    "category": "csaf_security_advisory",
+    "csaf_version": "2.0",
+    "distribution": {
+      "tlp": {
+        "label": "CLEAR"
+      }
+    },
+    "lang": "en",
+    "publisher": {
+      "category": "vendor",
+      "name": "AsterCommunity",
+      "namespace": "https://astercosm.com"
+    },
+    "references": [
+      {
+        "category": "self",
+        "summary": "Advisory ASA-2026-0029 on security.astercosm.com",
+        "url": "https://security.astercosm.com/advisories/AsterYggdrasil/ASA-2026-0029/"
+      }
+    ],
+    "title": "ASA-2026-0029: An operator with the users permission can become administrator",
+    "tracking": {
+      "current_release_date": "2026-12-19T17:09:24Z",
+      "initial_release_date": "2026-12-19T17:09:24Z",
+      "generator": {
+        "engine": {
+          "name": "astercommunity-security-advisories-generator",
+          "version": "1.0"
+        }
+      },
+      "id": "ASA-2026-0029",
+      "status": "final",
+      "version": "1"
+    }
+  },
+  "product_tree": {
+    "branches": [
+      {
+        "category": "vendor",
+        "name": "AsterCommunity",
+        "branches": [
+          {
+            "category": "product_name",
+            "name": "AsterYggdrasil",
+            "branches": [
+              {
+                "category": "product_version_range",
+                "name": ">= 0.1.0-alpha.6, < 0.1.0-beta.3",
+                "product": {
+                  "product_id": "AsterYggdrasil:ASA-2026-0029",
+                  "name": "AsterYggdrasil (>= 0.1.0-alpha.6, < 0.1.0-beta.3)"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "vulnerabilities": [
+    {
+      "title": "An operator with the users permission can become administrator",
+      "description": "ASA-2026-0029\n\n### Impact\n\nThe user administration routes check only that the caller may use the admin area, not what the caller may do to whom. An operator account with the users permission could make any account an administrator, their own included, and set the password or email of any account, which yields full administrative access to settings, secrets, external sign-in providers and every account. Instances without operator accounts are not affected.\n\n### Affected versions\n\nAsterYggdrasil v0.1.0-alpha.6, the first release with scoped operators, through v0.1.0-beta.2.\n\n### Patches\n\nFixed in v0.1.0-beta.3. An operator manages ordinary users only: operators cannot change any account's role or permissions, can create and invite ordinary users only, cannot act on an administrator or another operator, and receive no settings access. Administrators may change each other; only removing the last active administrator is refused.\n\n### Workarounds\n\nRemove the users, settings and external-auth permissions from operators who should not be administrators, and review the audit log for role, password and email changes made by operators and the list of administrators.",
+      "references": [
+        {
+          "category": "external",
+          "summary": "GitHub advisory",
+          "url": "https://github.com/AsterCommunity/AsterYggdrasil/security/advisories/GHSA-3mqg-4v62-hf8c"
+        }
+      ],
+      "scores": [
+        {
+          "products": [
+            "AsterYggdrasil:ASA-2026-0029"
+          ],
+          "cvss_v3": {
+            "version": "3.1",
+            "vectorString": "CVSS:3.1/AV:N/AC:L/PR:H/UI:N/S:U/C:H/I:H/A:H",
+            "baseScore": 7.2
+          }
+        }
+      ],
+      "remediations": [
+        {
+          "category": "vendor_fix",
+          "details": "Fixed in 0.1.0-beta.3",
+          "product_ids": [
+            "AsterYggdrasil:ASA-2026-0029"
+          ]
+        }
+      ]
+    }
+  ]
+}

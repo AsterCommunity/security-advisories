@@ -1,0 +1,64 @@
+---
+import SeverityBadge from "@/components/SeverityBadge.astro";
+import { type Lang, t } from "@/i18n/ui";
+import { type Advisory, advisoryPath, ghsaUrl } from "@/lib/advisories";
+
+interface Props {
+	lang: Lang;
+	advisories: Advisory[];
+}
+
+const { lang, advisories } = Astro.props;
+const m = t(lang);
+---
+
+{advisories.length === 0 ? (
+	<p class="rounded-lg border border-dashed border-border px-4 py-6 text-sm text-muted-foreground">
+		{m.list.noAdvisories}
+	</p>
+) : (
+	<div class="overflow-x-auto rounded-xl bg-surface-3">
+		<table class="w-full min-w-[42rem] text-left text-sm">
+			<thead>
+				<tr class="border-b border-border text-xs text-muted-foreground">
+					<th class="px-4 py-3 font-medium">{m.list.thead.advisory}</th>
+					<th class="px-4 py-3 font-medium">{m.list.thead.title}</th>
+					<th class="px-4 py-3 font-medium">{m.list.thead.severity}</th>
+					<th class="px-4 py-3 font-medium">{m.list.thead.cve}</th>
+				</tr>
+			</thead>
+			<tbody>
+				{
+					advisories.map((advisory) => (
+						<tr class="border-b border-border last:border-b-0 transition-colors hover:bg-surface-2">
+							<td class="whitespace-nowrap px-4 py-3 font-mono text-xs">
+								<a href={advisoryPath(advisory)} class="text-primary hover:underline">
+									{advisory.data.id}
+								</a>
+							</td>
+							<td class="px-4 py-3">
+								<a href={advisoryPath(advisory)} class="hover:underline">
+									{advisory.data.title}
+								</a>
+								<a
+									href={ghsaUrl(advisory)}
+									target="_blank"
+									rel="noopener noreferrer"
+									class="ml-2 font-mono text-xs text-muted-foreground hover:text-foreground"
+								>
+									{advisory.data.ghsa}
+								</a>
+							</td>
+							<td class="px-4 py-3">
+								<SeverityBadge severity={advisory.data.severity} />
+							</td>
+							<td class="whitespace-nowrap px-4 py-3 font-mono text-xs text-muted-foreground">
+								{advisory.data.cve || m.detail.none}
+							</td>
+						</tr>
+					))
+				}
+			</tbody>
+		</table>
+	</div>
+)}

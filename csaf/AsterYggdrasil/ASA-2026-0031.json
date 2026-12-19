@@ -1,0 +1,96 @@
+{
+  "document": {
+    "category": "csaf_security_advisory",
+    "csaf_version": "2.0",
+    "distribution": {
+      "tlp": {
+        "label": "CLEAR"
+      }
+    },
+    "lang": "en",
+    "publisher": {
+      "category": "vendor",
+      "name": "AsterCommunity",
+      "namespace": "https://astercosm.com"
+    },
+    "references": [
+      {
+        "category": "self",
+        "summary": "Advisory ASA-2026-0031 on security.astercosm.com",
+        "url": "https://security.astercosm.com/advisories/AsterYggdrasil/ASA-2026-0031/"
+      }
+    ],
+    "title": "ASA-2026-0031: Password changes and disabled accounts leave launcher tokens valid",
+    "tracking": {
+      "current_release_date": "2026-12-19T17:09:47Z",
+      "initial_release_date": "2026-12-19T17:09:47Z",
+      "generator": {
+        "engine": {
+          "name": "astercommunity-security-advisories-generator",
+          "version": "1.0"
+        }
+      },
+      "id": "ASA-2026-0031",
+      "status": "final",
+      "version": "1"
+    }
+  },
+  "product_tree": {
+    "branches": [
+      {
+        "category": "vendor",
+        "name": "AsterCommunity",
+        "branches": [
+          {
+            "category": "product_name",
+            "name": "AsterYggdrasil",
+            "branches": [
+              {
+                "category": "product_version_range",
+                "name": ">= 0.1.0-alpha.1, < 0.1.0-beta.3",
+                "product": {
+                  "product_id": "AsterYggdrasil:ASA-2026-0031",
+                  "name": "AsterYggdrasil (>= 0.1.0-alpha.1, < 0.1.0-beta.3)"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "vulnerabilities": [
+    {
+      "title": "Password changes and disabled accounts leave launcher tokens valid",
+      "description": "ASA-2026-0031\n\n### Impact\n\nChanging or resetting a password, and an administrator ending an account's sessions, revoked only web sessions. Launcher (Yggdrasil) tokens stayed valid and could be refreshed indefinitely, and a disabled account's tokens kept working for joining servers and uploading textures until they expired. Whoever held a launcher token could keep joining servers as the player after the owner's password change, and a disabled user kept playing until the token expired.\n\n### Affected versions\n\nEvery AsterYggdrasil release from v0.1.0-alpha.1 to v0.1.0-beta.2, as far as the release carries the launcher token function (v0.1.0-alpha.1 has no password change yet).\n\n### Patches\n\nFixed in v0.1.0-beta.3. Launcher tokens are checked against the account's session standing on every use; a password change, a password reset, an administrator ending all sessions and disabling an account end every launcher token of the account in the same transaction; the upgrade revokes all existing launcher tokens once.\n\n### Workarounds\n\nAfter a password change, call the signout endpoint with the user name and the new password; it revokes all launcher tokens of the account. On v0.1.0-beta.2, to stop a user, ban the Yggdrasil access capability in addition to disabling the account.",
+      "references": [
+        {
+          "category": "external",
+          "summary": "GitHub advisory",
+          "url": "https://github.com/AsterCommunity/AsterYggdrasil/security/advisories/GHSA-vx35-4h35-wfcp"
+        }
+      ],
+      "scores": [
+        {
+          "products": [
+            "AsterYggdrasil:ASA-2026-0031"
+          ],
+          "cvss_v3": {
+            "version": "3.1",
+            "vectorString": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:L/I:H/A:N",
+            "baseScore": 6.5
+          }
+        }
+      ],
+      "remediations": [
+        {
+          "category": "vendor_fix",
+          "details": "Fixed in 0.1.0-beta.3",
+          "product_ids": [
+            "AsterYggdrasil:ASA-2026-0031"
+          ]
+        }
+      ]
+    }
+  ]
+}

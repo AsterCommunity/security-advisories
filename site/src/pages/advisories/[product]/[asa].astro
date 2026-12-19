@@ -1,0 +1,16 @@
+---
+import { getCollection } from "astro:content";
+import AdvisoryDetail from "@/components/AdvisoryDetail.astro";
+
+export async function getStaticPaths() {
+	const all = await getCollection("advisories");
+	return all.map((advisory) => ({
+		params: { product: advisory.data.product, asa: advisory.data.id },
+		props: { advisory },
+	}));
+}
+
+const { advisory } = Astro.props;
+---
+
+<AdvisoryDetail lang="en" advisory={advisory} />

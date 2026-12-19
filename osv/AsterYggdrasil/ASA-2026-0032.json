@@ -1,0 +1,47 @@
+{
+  "schema_version": "1.6.2",
+  "id": "GHSA-5gwh-wjfp-mj3h",
+  "modified": "2026-12-19T17:10:36Z",
+  "published": "2026-12-19T17:10:36Z",
+  "aliases": [
+    "ASA-2026-0032"
+  ],
+  "summary": "A revoked launcher token can stay valid in the cache",
+  "details": "ASA-2026-0032\n\n### Impact\n\nLauncher (Yggdrasil) tokens were cached for 60 seconds, and every use wrote the cached copy back. A request that overlapped a revocation (`signout`, `invalidate` or a refresh) could restore the unrevoked copy after the cache was cleared, and regular use kept it alive until the token expired (15 days by default). The holder of such a token could still validate it, join servers and change textures; it could not be refreshed.\n\n### Affected versions\n\nAsterYggdrasil v0.1.0-beta.2. Earlier releases read the token from the database on every use.\n\n### Patches\n\nFixed in v0.1.0-beta.3. Launcher tokens are AsterForge bearer sessions, nothing is cached, and every use reads the session from the database by its token hash.\n\n### Workarounds\n\nAfter revoking a token, clear the token cache; with the in-memory cache, restart the service.",
+  "severity": [
+    {
+      "type": "CVSS_V3",
+      "score": "CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:L/I:L/A:N"
+    }
+  ],
+  "affected": [
+    {
+      "package": {
+        "name": "AsterYggdrasil",
+        "ecosystem": "AsterYggdrasil"
+      },
+      "ranges": [
+        {
+          "type": "ECOSYSTEM",
+          "events": [
+            {
+              "introduced": "0.1.0-beta.2"
+            },
+            {
+              "fixed": "0.1.0-beta.3"
+            }
+          ]
+        }
+      ],
+      "database_specific": {
+        "source": "GHSA-5gwh-wjfp-mj3h"
+      }
+    }
+  ],
+  "database_specific": {
+    "advisory_url": "https://github.com/AsterCommunity/AsterYggdrasil/security/advisories/GHSA-5gwh-wjfp-mj3h",
+    "cwes": [
+      "CWE-613"
+    ]
+  }
+}
