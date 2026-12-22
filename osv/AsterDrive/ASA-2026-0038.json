@@ -1,0 +1,43 @@
+{
+  "schema_version": "1.6.2",
+  "id": "GHSA-478g-cm2q-pwv7",
+  "modified": "2026-12-21T22:11:35Z",
+  "published": "2026-11-06T03:28:26Z",
+  "aliases": [
+    "ASA-2026-0038"
+  ],
+  "summary": "Missing Authorization and Authorization Bypass Through User-Controlled Key in aster_drive",
+  "details": "ASA-2026-0038\n\n### Summary\n\nAsterDrive contains a missing authorization check in its team root write endpoints. When the target team’s storage policy assignment is present in the runtime snapshot, an authenticated user who is not a member of that team can create empty files in its root directory and initialize upload sessions for that team.\n\nThis is a cross-team authorization bypass affecting workspace integrity.\n\nSeverity: Medium\nCVSS 4.0 score: 5.3\nCVSS vector: CVSS:4.0/AV:N/AC:L/AT:N/PR:L/UI:N/VC:N/VI:L/VA:N/SC:N/SI:N/SA:N\nPrimary CWE: CWE-862 — Missing Authorization\nAdditional CWE: CWE-639 — Authorization Bypass Through User-Controlled Key\n\n### Details\n\nThe affected endpoints are:\n\n- POST /api/v1/teams/{team_id}/files/new\n- POST /api/v1/teams/{team_id}/files/upload/init\n\nThese endpoints require a valid authenticated session. However, their service entry points did not independently verify that the authenticated actor was a member of the target team before creating resources.\n\nThe previous storage policy resolver performed a database lookup when the team’s policy assignment was absent from the runtime snapshot. That lookup also checked team membership. When the assignment was already present in the snapshot, the resolver returned the policy group ID directly, skipping the database lookup and its membership check.\n\nAs a result, authorization depended on whether the policy assignment was cached. A valid storage policy assignment was incorrectly sufficient to proceed with these writes.\n\nRelevant source:\n\n- Storage policy resolution in v0.7.0\n- Upload initialization service in v0.7.0\n- Empty-file creation service in v0.7.0\n- Authorization fix\n\nThe snapshot branch was introduced by PR #592, commit d1a1f8f48e465e1cc579f130a2ae11dedb8fead7. Source and Git history inspection confirm that it is present in released versions v0.6.0, v0.6.1, v0.6.2, v0.6.3, and v0.7.0. The unauthorized behavior was reproduced against pre-fix code; each listed release has not been independently tested.\n\nThe fix adds an explicit membership check against the writer database at both service boundaries, before allocating upload sessions or creating paths, files, or blobs. It is included in PR #744. Fixed release version is v0.7.1.\n\n### Proof of concept\n\nPerform these steps only against an instance you control.\n\n1. Deploy an affected version, such as v0.7.0, in Primary mode.\n2. Complete administrator setup and configure an available default local storage policy.\n3. Create team A, owned by user A.\n4. Create an ordinary user B. Confirm that B is not a member of team A.\n5. Restart the service to ensure team A’s policy assignment is loaded into the runtime snapshot.\n6. Sign in as B. Obtain B’s current aster_access cookie value using browser developer tools. The following requests use that value as a Bearer token and do not send cookies.\n7. Set TEAM_ID to team A’s ID and run:\n\nBASE_URL='http://127.0.0.1:3000'\nTEAM_ID='TARGET_TEAM_ID'\nACCESS_TOKEN='USER_B_ASTER_ACCESS_VALUE'\n\ncurl -i \\\n  -X POST \"$BASE_URL/api/v1/teams/$TEAM_ID/files/new\" \\\n  -H \"Authorization: Bearer $ACCESS_TOKEN\" \\\n  -H 'Content-Type: application/json' \\\n  --data '{\"name\":\"unauthorized-empty.txt\"}'\n\nObserved vulnerable behavior: The request returns 201 Created. An empty file is created in team A’s root directory, despite B not being a team member. User A can verify the file in the team’s file listing.\n\nThen initialize an upload:\n\ncurl -i \\\n  -X POST \"$BASE_URL/api/v1/teams/$TEAM_ID/files/upload/init\" \\\n  -H \"Authorization: Bearer $ACCESS_TOKEN\" \\\n  -H 'Content-Type: application/json' \\\n  --data '{\"filename\":\"unauthorized-upload.bin\",\"total_size\":1}'\n\nObserved vulnerable behavior: The request returns 201 Created and allocates an upload session for team A.\n\nExpected behavior: Both requests return 403 Forbidden with team.not_member, without creating files, directories, blobs, or upload sessions.\n\nRegression tests cover both users who have never joined the team and users whose membership has been removed. Authorized members retain access.\n\n### Impact\n\nAn attacker needs an ordinary authenticated account and the target team’s ID. Administrator privileges, membership in the target team, and victim interaction are not required.\n\nConfirmed effects include:\n\n- Unauthorized creation of empty files in another team’s root directory.\n- Unauthorized initialization of upload sessions for another team.\n- The same unauthorized operations by users removed from the team.\n\nAnonymous requests remain subject to authentication. This finding does not establish unauthorized reading of private team data, overwriting existing files, completion of arbitrary non-empty uploads, or denial of service. Subsequent upload operations have separate session ownership and membership checks.\n\nDeployments with team workspaces and mutually untrusted authenticated users are affected. There is currently no confirmed evidence of exploitation in deployed instances.\n",
+  "severity": [],
+  "affected": [
+    {
+      "package": {
+        "name": "AsterDrive",
+        "ecosystem": "AsterDrive"
+      },
+      "ranges": [
+        {
+          "type": "ECOSYSTEM",
+          "events": [
+            {
+              "introduced": "0.6.0"
+            },
+            {
+              "fixed": "0.7.1"
+            }
+          ]
+        }
+      ],
+      "database_specific": {
+        "source": "GHSA-478g-cm2q-pwv7"
+      }
+    }
+  ],
+  "database_specific": {
+    "advisory_url": "https://github.com/AsterCommunity/AsterDrive/security/advisories/GHSA-478g-cm2q-pwv7",
+    "cwes": [
+      "CWE-639",
+      "CWE-862"
+    ]
+  }
+}
