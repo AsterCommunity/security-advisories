@@ -66,12 +66,14 @@ jobs:
         if: steps.check.outputs.drift == 'true'
         env:
           GH_TOKEN: ${{ steps.writer.outputs.token }}
-          APP_ID: ${{ secrets.ASTER_SECURITY_APP_ID }}
           APP_SLUG: ${{ steps.writer.outputs.app-slug }}
         run: |
           BRANCH="${ASTER_BOT_BRANCH_PREFIX}-$(date -u +%Y%m%d)-${GITHUB_RUN_ID}"
+          # The noreply address uses the bot user id, not the App id; the App id
+          # leaves author/committer unlinked and GitHub renders the bot twice.
+          BOT_USER_ID=$(gh api "users/${APP_SLUG}%5Bbot%5D" --jq .id)
           git config user.name "${APP_SLUG}[bot]"
-          git config user.email "${APP_ID}+${APP_SLUG}[bot]@users.noreply.github.com"
+          git config user.email "${BOT_USER_ID}+${APP_SLUG}[bot]@users.noreply.github.com"
           git checkout -b "$BRANCH"
           # generate.py creates and deletes files; commit -a alone skips new ones.
           git add -A advisories osv csaf INDEX.md
