@@ -1,0 +1,48 @@
+{
+  "schema_version": "1.6.2",
+  "id": "GHSA-7797-6gjx-hwgh",
+  "modified": "2026-12-21T22:11:34Z",
+  "published": "2026-07-17T17:50:34Z",
+  "aliases": [
+    "ASA-2026-0037",
+    "CVE-2026-85064"
+  ],
+  "summary": "WebDAV deeply nested XML can abort the AsterDrive process",
+  "details": "ASA-2026-0037\n\n### Impact\n\nAsterDrive WebDAV XML request handlers accepted externally supplied XML into a recursive DOM parser without an XML nesting-depth limit. An authenticated user with valid WebDAV credentials could send a well-formed, deeply nested XML request body that remains below the configured XML payload limit and exhaust the server thread stack.\n\nStack overflow terminates the AsterDrive process, causing a denial of service for all users of the affected self-hosted instance.\n\nThe affected WebDAV methods are:\n\n- `PROPFIND`\n- `PROPPATCH`\n- `LOCK`\n- `REPORT`\n\nAuthentication is completed before the XML body reaches the affected handlers. Exploitation requires a valid WebDAV account, but does not require administrator privileges or user interaction.\n\nIn testing, an XML document of approximately 205 KiB with 30,000 nested elements terminated the process. This is below the default 1 MiB WebDAV XML payload limit, so limiting total request bytes alone does not mitigate the issue.\n\nThis vulnerability affects availability only. It does not provide file read, file write, privilege escalation, or code execution capability.\n\n### Patches\n\nThe issue is fixed in `v0.4.0-beta.3`.\n\nThe fix validates all untrusted WebDAV XML with a non-recursive event reader before DOM parsing. It rejects document type declarations and entity declarations, enforces a maximum nesting depth of 128, and rejects malformed XML. DOM parsing is performed only after the input passes these checks.\n\nThe DeltaV `REPORT` root-element check is also handled directly with the event reader and no longer constructs a request DOM.\n\nRegression coverage sends a 30,000-level XML request to every affected WebDAV XML method. Fixed versions reject the request with `400 Bad Request` and continue serving subsequent requests.\n\n### Workarounds\n\nUntil an upgrade is available, disable WebDAV through the AsterDrive administration settings.\n\nThe runtime `webdav_enabled` switch takes effect immediately. When WebDAV is disabled, requests are rejected before authentication and XML parsing.\n\nOperators who must keep WebDAV enabled should restrict, rotate, or remove unnecessary WebDAV account credentials to reduce the number of users able to reach the affected handlers.\n\n### References\n\n- [AsterDrive Security Policy](https://github.com/AsterCommunity/AsterDrive/blob/master/SECURITY.md)\n- [AsterDrive WebDAV documentation](https://github.com/AsterCommunity/AsterDrive/blob/master/developer-docs/en/api/webdav.md)\n- [AsterDrive v0.4.0-beta.3 release notes](https://github.com/AsterCommunity/AsterDrive/releases/tag/v0.4.0-beta.3)\n",
+  "severity": [
+    {
+      "type": "CVSS_V3",
+      "score": "CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:N/I:N/A:H"
+    }
+  ],
+  "affected": [
+    {
+      "package": {
+        "name": "AsterDrive",
+        "ecosystem": "AsterDrive"
+      },
+      "ranges": [
+        {
+          "type": "ECOSYSTEM",
+          "events": [
+            {
+              "introduced": "0"
+            },
+            {
+              "fixed": "0.4.0-beta.3"
+            }
+          ]
+        }
+      ],
+      "database_specific": {
+        "source": "GHSA-7797-6gjx-hwgh"
+      }
+    }
+  ],
+  "database_specific": {
+    "advisory_url": "https://github.com/AsterCommunity/AsterDrive/security/advisories/GHSA-7797-6gjx-hwgh",
+    "cwes": [
+      "CWE-674"
+    ]
+  }
+}

@@ -8,6 +8,8 @@ The advisories on the product repositories are the source of truth; this index a
 | Advisory | Title | Severity | CVE | GitHub advisory |
 |---|---|---|---|---|
 | ASA-2026-0002 | Account takeover through the external-auth email verification link | high | - | [GHSA-jhc6-6wjf-fwq2](https://github.com/AsterCommunity/AsterDrive/security/advisories/GHSA-jhc6-6wjf-fwq2) |
+| ASA-2026-0037 | WebDAV deeply nested XML can abort the AsterDrive process | medium | CVE-2026-85064 | [GHSA-7797-6gjx-hwgh](https://github.com/AsterCommunity/AsterDrive/security/advisories/GHSA-7797-6gjx-hwgh) |
+| ASA-2026-0038 | Missing Authorization and Authorization Bypass Through User-Controlled Key in aster_drive | medium | - | [GHSA-478g-cm2q-pwv7](https://github.com/AsterCommunity/AsterDrive/security/advisories/GHSA-478g-cm2q-pwv7) |
 
 ## AsterYggdrasil
 
