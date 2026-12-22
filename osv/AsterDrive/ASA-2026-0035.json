@@ -1,0 +1,47 @@
+{
+  "schema_version": "1.6.2",
+  "id": "GHSA-qgp6-fj4v-8p7x",
+  "modified": "2026-12-22T19:20:20Z",
+  "published": "2026-12-22T19:13:08Z",
+  "aliases": [
+    "ASA-2026-0035"
+  ],
+  "summary": "Offline download accepts IPv6 addresses that carry or translate to private IPv4 addresses",
+  "details": "ASA-2026-0035\n\n### Summary\n\nThe offline download destination check was a denylist. For IPv6 it blocked only a few local ranges, so it accepted prefixes that embed or translate to IPv4 addresses: the NAT64 well-known prefix `64:ff9b::/96` and local-use prefix `64:ff9b:1::/48`, 6to4 `2002::/16`, Teredo `2001::/32`, IPv4-compatible `::/96`, and other special-purpose blocks. For IPv4 it missed `192.0.0.0/24` and `192.88.99.0/24`. On hosts that route one of these prefixes to a translator or tunnel that forwards to private networks, an authenticated user could make the server fetch from internal IPv4 services and store the response body in their drive — a server-side request forgery.\n\nSeverity: Medium\nCVSS 3.1 score: 6.3\nCVSS vector: `CVSS:3.1/AV:N/AC:H/PR:L/UI:N/S:C/C:H/I:N/A:N`\nPrimary CWE: CWE-918 — Server-Side Request Forgery (SSRF)\n\n### Details\n\nA signed-in user creates an offline download for `http://<name>/<path>`. The hostname resolves through DNS to, for example, `64:ff9b::a00:1` — an address inside the NAT64 well-known prefix whose last 32 bits encode `10.0.0.1`. The old check accepted it, and on a host that routes `64:ff9b::/96` to a NAT64 gateway (IPv6-only subnets, some cloud networks), the server fetched `http://10.0.0.1` through the gateway and saved the response body to the user's drive. The same worked for 6to4 and Teredo where routed.\n\nThe request is a plain GET without user-chosen headers or body. Redirects are refused, and only a 2xx response is stored, so an internal service that answers GET without credentials and returns sensitive content is reachable; state-changing or authenticated internal services are not directly affected.\n\nA literal IPv6 host in the URL was not usable for this attack: the host string kept its brackets and failed to resolve, so the DNS name was required.\n\nThe plugin HTTP transport was not affected: it already used an allowlist of ordinary global unicast.\n\n### Affected versions\n\nv0.2.5 (the first release with offline download) up to and including v0.7.3, on hosts that route NAT64 well-known or local-use prefixes, 6to4, or that run a Teredo client. Hosts with ordinary dual-stack or IPv4-only networking have no route for these prefixes and the connection fails.\n\nA network-specific NAT64 prefix inside `2000::/3` cannot be distinguished from an ordinary global address by any address check. Operators who route such a prefix must keep the translator away from private networks; the offline download guide says so.\n\n### Remediation\n\nUpgrade to v0.7.4. Offline download and the plugin transport now share one public-destination check (`aster_drive_outbound::is_public_destination`). IPv6 accepts only ordinary global unicast (`2000::/3` minus documented special-purpose blocks); IPv4-mapped and NAT64 well-known-prefix addresses are judged by the IPv4 address they carry, so `64:ff9b::a00:1` is refused while IPv6-only hosts behind DNS64 can still fetch from public IPv4-only servers. The local-use prefix `64:ff9b:1::/48` is refused outright, as are Teredo, 6to4, IPv4-compatible, and the remaining special-purpose blocks. IPv4 adds `192.0.0.0/24` and `192.88.99.0/24`. Each rule carries mutation-checked regression tests.\n\n### Workarounds\n\nIf the host routes `64:ff9b::/96`, `64:ff9b:1::/48` or `2002::/16`, or runs a Teredo client, block outgoing connections from AsterDrive to those prefixes in the host firewall, or keep the NAT64 gateway from translating to private address ranges. Alternatively, disable the offline download engines in the administration settings until the fix is deployed.\n\n### Credits\n\nWe thank Kavishka Chathuranga for reporting this issue privately.",
+  "severity": [
+    {
+      "type": "CVSS_V3",
+      "score": "CVSS:3.1/AV:N/AC:H/PR:L/UI:N/S:C/C:H/I:N/A:N"
+    }
+  ],
+  "affected": [
+    {
+      "package": {
+        "name": "AsterDrive",
+        "ecosystem": "AsterDrive"
+      },
+      "ranges": [
+        {
+          "type": "ECOSYSTEM",
+          "events": [
+            {
+              "introduced": "0.2.5"
+            },
+            {
+              "fixed": "0.7.4"
+            }
+          ]
+        }
+      ],
+      "database_specific": {
+        "source": "GHSA-qgp6-fj4v-8p7x"
+      }
+    }
+  ],
+  "database_specific": {
+    "advisory_url": "https://github.com/AsterCommunity/AsterDrive/security/advisories/GHSA-qgp6-fj4v-8p7x",
+    "cwes": [
+      "CWE-918"
+    ]
+  }
+}

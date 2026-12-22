@@ -1,0 +1,47 @@
+{
+  "schema_version": "1.6.2",
+  "id": "GHSA-qx3j-c9f9-h5w9",
+  "modified": "2026-12-22T19:20:19Z",
+  "published": "2026-12-22T19:13:19Z",
+  "aliases": [
+    "ASA-2026-0014"
+  ],
+  "summary": "Login and WebDAV timing reveal disabled, unactivated and existing accounts",
+  "details": "ASA-2026-0014\n\n### Summary\n\nAsterDrive web login and WebDAV Basic Auth rejected disabled and unactivated accounts before running the Argon2 password verification, and WebDAV rejected unknown usernames without any verification at all. Response timing therefore reveals which web accounts exist and are disabled or unactivated, and which WebDAV usernames exist and are active.\n\nSeverity: Medium\nCVSS 3.1 score: 5.3\nCVSS vector: `CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:N`\nPrimary CWE: CWE-208 — Observable Timing Discrepancy\n\n### Details\n\nWeb login returns the same `401 auth.credentials_failed` for every failure, but the checks are ordered: an unknown identifier is verified against a dummy hash, while a disabled account and an unactivated account return before the password check. Unknown identifiers and wrong passwords pay for one Argon2 verification; disabled and unactivated accounts pay almost none, so response time marks the account state. An unauthenticated attacker needs only a few requests per identifier.\n\nWebDAV Basic Auth had no dummy verification: an unknown username returned before any verification, and only an existing, active account reached `verify_password`. Timing therefore distinguishes existing, active WebDAV usernames from unknown ones.\n\nThe disclosure helps targeted password guessing against the accounts the timing reveals. It does not by itself grant access.\n\n### Affected versions\n\nEvery release up to and including v0.7.3.\n\n### Remediation\n\nUpgrade to v0.7.4. Web login and WebDAV Basic Auth now run exactly one Argon2 verification for every outcome — against a dummy hash for unknown identifiers — before looking at account state, and the transparent password-hash upgrade runs only for a login that succeeds. HTTP responses are unchanged: web login still answers all four failure kinds with `401 auth.credentials_failed`, WebDAV with `401`.\n\nThe documented limitation: timing matches only as closely as each stored hash's parameters match the dummy hash's default parameters.\n\n### Workarounds\n\nEnable `rate_limit` in the runtime configuration. It also enables the WebDAV per-IP limit and per-username failure backoff, which slows sampling. Upgrade when possible.\n\n### Credits\n\nInternal security review.",
+  "severity": [
+    {
+      "type": "CVSS_V3",
+      "score": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:N"
+    }
+  ],
+  "affected": [
+    {
+      "package": {
+        "name": "AsterDrive",
+        "ecosystem": "AsterDrive"
+      },
+      "ranges": [
+        {
+          "type": "ECOSYSTEM",
+          "events": [
+            {
+              "introduced": "0"
+            },
+            {
+              "fixed": "0.7.4"
+            }
+          ]
+        }
+      ],
+      "database_specific": {
+        "source": "GHSA-qx3j-c9f9-h5w9"
+      }
+    }
+  ],
+  "database_specific": {
+    "advisory_url": "https://github.com/AsterCommunity/AsterDrive/security/advisories/GHSA-qx3j-c9f9-h5w9",
+    "cwes": [
+      "CWE-208"
+    ]
+  }
+}
