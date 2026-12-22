@@ -3,12 +3,16 @@ import { asSeverity, severityColor } from "@/lib/advisories";
 
 interface Props {
 	severity: string;
+	unknownLabel?: string;
 }
 
-const { severity } = Astro.props;
+const { severity, unknownLabel = "Unknown" } = Astro.props;
 const level = asSeverity(severity);
 const color = severityColor(level);
-const label = severity.charAt(0).toUpperCase() + severity.slice(1);
+const label =
+	level === "unknown"
+		? unknownLabel
+		: severity.charAt(0).toUpperCase() + severity.slice(1);
 ---
 
 <span

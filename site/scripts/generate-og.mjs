@@ -20,6 +20,7 @@ const COLORS = {
 	critical: "#f87171",
 	medium: "#ffed4e",
 	low: "#66b3ff",
+	unknown: "#a39e93",
 };
 const BG = "#1d1a14";
 const FG = "#f4f1ea";
@@ -60,7 +61,7 @@ function wrapTitle(title, maxCharsPerLine = 34, maxLines = 3) {
 }
 
 function renderCard({ id: asa, product, title, severity }) {
-	const color = severity ? COLORS[severity.toLowerCase()] ?? COLORS.low : ACCENT;
+	const color = severity ? COLORS[severity.toLowerCase()] ?? COLORS.unknown : ACCENT;
 	const label = severity ? severity.charAt(0).toUpperCase() + severity.slice(1) : "";
 	const lines = wrapTitle(esc(title));
 	const titleSpans = lines
@@ -97,7 +98,7 @@ function parseFrontMatter(raw) {
 		id: get("id"),
 		product: get("product"),
 		title: get("title"),
-		severity: get("severity") || "low",
+		severity: get("severity") || "unknown",
 	};
 }
 

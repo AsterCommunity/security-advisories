@@ -50,7 +50,7 @@ const m = t(lang);
 								</a>
 							</td>
 							<td class="px-4 py-3">
-								<SeverityBadge severity={advisory.data.severity} />
+								<SeverityBadge severity={advisory.data.severity} unknownLabel={m.severity.unknown} />
 							</td>
 							<td class="whitespace-nowrap px-4 py-3 font-mono text-xs text-muted-foreground">
 								{advisory.data.cve || m.detail.none}

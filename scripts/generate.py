@@ -43,7 +43,42 @@ def gh(path: str) -> dict | list:
     return json.loads(out)
 
 
-# --- CVSS 3.1 base score (FIRST spec), used by the CSAF records ---
+# --- CVSS vectors and the 3.1 base score (FIRST spec) for CSAF records ---
+
+
+def text(value: object) -> str:
+    """Projection strings: the API returns null for fields that are not set."""
+    return value if isinstance(value, str) else ""
+
+
+def _cvss_section(value: object) -> dict:
+    return value if isinstance(value, dict) else {}
+
+
+def cvss_vectors(adv: dict) -> tuple[str, str, float | None]:
+    """Return (v3 vector, v4 vector, v4 score) from a GitHub advisory.
+
+    GitHub exposes CVSS 4.0 only through `cvss_severities.cvss_v4`; the legacy
+    `cvss` object carries a 3.x vector or explicit nulls. The API already
+    computes the 4.0 base score, so it is passed through, never recomputed.
+    """
+    sev = _cvss_section(adv.get("cvss_severities"))
+    v3_info = _cvss_section(sev.get("cvss_v3"))
+    v4_info = _cvss_section(sev.get("cvss_v4"))
+    legacy = _cvss_section(adv.get("cvss"))
+    v3 = text(v3_info.get("vector_string"))
+    v4 = text(v4_info.get("vector_string"))
+    v4_score = v4_info.get("score")
+    legacy_vector = text(legacy.get("vector_string"))
+    if legacy_vector.startswith("CVSS:4."):
+        v4 = v4 or legacy_vector
+        if v4_score is None:
+            v4_score = legacy.get("score")
+    elif legacy_vector and not v3:
+        v3 = legacy_vector
+    if isinstance(v4_score, bool) or not isinstance(v4_score, (int, float)):
+        v4_score = None
+    return v3, v4, v4_score
 
 CVSS_WEIGHTS = {
     "AV": {"N": 0.85, "A": 0.62, "L": 0.55, "P": 0.20},  # reference: RedHatProductSecurity/cvss constants3.py
@@ -122,23 +157,24 @@ def render_markdown(product: str, adv: dict, asa: str, ecosystem_default: str, b
     if not patched:
         patched = ", ".join(sorted({parse_range(v.get("vulnerable_version_range", ""))[1] for v in vulns} - {""}))
     cve = adv.get("cve_id") or ""
+    v3_vector, v4_vector, _ = cvss_vectors(adv)
     meta = {
         "id": asa,
         "product": product,
-        "title": adv.get("summary", ""),
-        "severity": adv.get("severity", ""),
-        "cvss": (adv.get("cvss") or {}).get("vector_string", ""),
+        "title": text(adv.get("summary")),
+        "severity": text(adv.get("severity")),
+        "cvss": v4_vector or v3_vector,
         "cwes": [c.get("cwe_id") for c in adv.get("cwes") or []],
-        "ghsa": adv.get("ghsa_id"),
+        "ghsa": text(adv.get("ghsa_id")),
         "cve": cve,
-        "published": adv.get("published_at", ""),
-        "updated": adv.get("updated_at", ""),
+        "published": text(adv.get("published_at")),
+        "updated": text(adv.get("updated_at")),
         "ecosystem": ecosystem_default,
         "patched": patched,
         "affected_ranges": ranges,
     }
     url = f"https://github.com/AsterCommunity/{meta['product']}/security/advisories/{adv['ghsa_id']}"
-    parts = [front_matter(meta), "", f"# {asa}: {adv.get('summary', '')}", "", body, "", "---", "",
+    parts = [front_matter(meta), "", f"# {asa}: {text(adv.get('summary'))}", "", body, "", "---", "",
              f"Advisory ID: {asa}", f"GitHub advisory: {url}"]
     if cve:
         parts += [f"CVE: {cve}"]
@@ -163,16 +199,21 @@ def render_osv(product: str, adv: dict, asa: str, ecosystem_default: str) -> dic
             "database_specific": {"source": adv.get("ghsa_id")},
         })
     aliases = [asa] + ([adv["cve_id"]] if adv.get("cve_id") else [])
+    v3_vector, v4_vector, _ = cvss_vectors(adv)
+    severity = []
+    if v3_vector:
+        severity.append({"type": "CVSS_V3", "score": v3_vector})
+    if v4_vector:
+        severity.append({"type": "CVSS_V4", "score": v4_vector})
     record = {
         "schema_version": "1.6.2",
         "id": adv["ghsa_id"],
         "modified": adv.get("updated_at", adv.get("published_at", "")),
         "published": adv.get("published_at", ""),
         "aliases": aliases,
-        "summary": adv.get("summary", ""),
+        "summary": text(adv.get("summary")),
         "details": (adv.get("description") or "").replace("\r\n", "\n").replace("\r", "\n"),
-        "severity": ([{"type": "CVSS_V3", "score": adv["cvss"]["vector_string"]}]
-                     if adv.get("cvss", {}).get("vector_string") else []),
+        "severity": severity,
         "affected": affected,
         "database_specific": {
             "advisory_url": f"https://github.com/AsterCommunity/{product}/security/advisories/{adv['ghsa_id']}",
@@ -189,19 +230,21 @@ def render_csaf(product: str, adv: dict, asa: str) -> dict:
     range_name = "; ".join(v.get("vulnerable_version_range", "") for v in vulns)
     product_id = f"{product}:{asa}"
     scores = []
-    vector = (adv.get("cvss") or {}).get("vector_string")
-    if vector:
+    v3_vector, _v4_vector, _v4_score = cvss_vectors(adv)
+    # CSAF 2.0 only defines cvss_v2 / cvss_v3; a CVSS 4.0 vector stays in the
+    # markdown projection and the OSV record until CSAF gains a 4.0 field.
+    if v3_vector:
         scores.append({
             "products": [product_id],
             "cvss_v3": {
                 "version": "3.1",
-                "vectorString": vector,
-                "baseScore": cvss_base_score(vector),
+                "vectorString": v3_vector,
+                "baseScore": cvss_base_score(v3_vector),
             },
         })
     ghsa_url = f"https://github.com/AsterCommunity/{product}/security/advisories/{adv['ghsa_id']}"
     vulnerability = {
-        "title": adv.get("summary", ""),
+        "title": text(adv.get("summary")),
         "description": (adv.get("description") or "").replace("\r\n", "\n").replace("\r", "\n"),
         "references": [{"category": "external", "summary": "GitHub advisory", "url": ghsa_url}],
     }
@@ -228,7 +271,7 @@ def render_csaf(product: str, adv: dict, asa: str) -> dict:
                 "namespace": "https://astercosm.com",
             },
             "references": [{"category": "self", "summary": f"Advisory {asa} on security.astercosm.com", "url": f"https://security.astercosm.com/advisories/{product}/{asa}/"}],
-            "title": f"{asa}: {adv.get('summary', '')}",
+            "title": f"{asa}: {text(adv.get('summary'))}",
             "tracking": {
                 "current_release_date": published,
                 "initial_release_date": published,
@@ -306,8 +349,8 @@ def main() -> int:
             desired[REPO_ROOT / "csaf" / product / f"{asa}.json"] = csaf
             url = f"https://github.com/AsterCommunity/{product}/security/advisories/{adv['ghsa_id']}"
             entries.append({
-                "product": product, "id": asa, "title": adv.get("summary", ""),
-                "severity": adv.get("severity", ""), "cve": adv.get("cve_id") or "",
+                "product": product, "id": asa, "title": text(adv.get("summary")),
+                "severity": text(adv.get("severity")), "cve": text(adv.get("cve_id")),
                 "ghsa": adv.get("ghsa_id"), "url": url,
             })
 

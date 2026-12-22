@@ -20,7 +20,7 @@ const { Content } = await render(advisory);
 const meta: Array<[string, string]> = [
 	[m.detail.published, formatDate(data.published)],
 	[m.detail.updated, data.updated ? formatDate(data.updated) : m.detail.none],
-	[m.detail.cvss, data.cvss || m.detail.none],
+	[m.detail.cvss, data.cvss || m.detail.unknown],
 	[m.detail.cwes, data.cwes.join(", ") || m.detail.none],
 	[m.detail.affected, data.affected_ranges || m.detail.none],
 	[m.detail.patched, data.patched || m.detail.none],
@@ -42,7 +42,7 @@ const meta: Array<[string, string]> = [
 		<div class="mt-6 space-y-3">
 			<div class="flex flex-wrap items-center gap-3">
 				<span class="font-mono text-sm text-primary">{data.id}</span>
-				<SeverityBadge severity={data.severity} />
+				<SeverityBadge severity={data.severity} unknownLabel={m.severity.unknown} />
 			</div>
 			<h1 class="text-3xl font-semibold tracking-tight text-balance">{data.title}</h1>
 			<p class="text-sm text-muted-foreground">

@@ -45,6 +45,9 @@ const en = {
 		csaf: "CSAF documents",
 		csafNote: "for enterprise vulnerability-management pipelines",
 	},
+	severity: {
+		unknown: "Unknown",
+	},
 	list: {
 		noAdvisories: "No advisories yet.",
 		thead: {
@@ -68,6 +71,8 @@ const en = {
 		csafRecord: "CSAF record",
 		cve: "CVE",
 		none: "—",
+		unknown: "未知",
+		unknown: "Unknown",
 	},
 	footer: {
 		tagline: "Security advisories",
@@ -105,6 +110,9 @@ const zh: typeof en = {
 		csaf: "CSAF 文档",
 		csafNote: "供企业漏洞管理平台消费",
 	},
+	severity: {
+		unknown: "未知",
+	},
 	list: {
 		noAdvisories: "暂无公告",
 		thead: {
@@ -128,6 +136,8 @@ const zh: typeof en = {
 		csafRecord: "CSAF 记录",
 		cve: "CVE",
 		none: "—",
+		unknown: "未知",
+		unknown: "Unknown",
 	},
 	footer: {
 		tagline: "安全公告",

@@ -44,7 +44,7 @@ export function advisoryPath(advisory: Advisory): string {
 	return `/advisories/${advisory.data.product}/${advisory.data.id}/`;
 }
 
-export type Severity = "critical" | "high" | "medium" | "low";
+export type Severity = "critical" | "high" | "medium" | "low" | "unknown";
 
 const SEVERITY_ALIASES: Record<string, Severity> = {
 	critical: "critical",
@@ -54,8 +54,8 @@ const SEVERITY_ALIASES: Record<string, Severity> = {
 	low: "low",
 };
 
-export function asSeverity(raw: string): Severity {
-	return SEVERITY_ALIASES[raw.toLowerCase()] ?? "low";
+export function asSeverity(raw: string | null | undefined): Severity {
+	return SEVERITY_ALIASES[(raw ?? "").trim().toLowerCase()] ?? "unknown";
 }
 
 /** severity → CSS 变量（tokens.css 的语义档，色值出处见文件头） */
@@ -66,8 +66,10 @@ export function severityColor(severity: Severity): string {
 			return "var(--severity-high)";
 		case "medium":
 			return "var(--severity-medium)";
-		default:
+		case "low":
 			return "var(--severity-low)";
+		default:
+			return "var(--severity-neutral)";
 	}
 }
 
