@@ -6,9 +6,9 @@
 	"license": "Apache-2.0",
 	"packageManager": "bun@1.4.0",
 	"scripts": {
-		"dev": "astro dev --port 4327",
+		"dev": "astro dev --port 5321",
 		"build": "astro build",
-		"preview": "astro preview --port 4327",
+		"preview": "astro preview --port 5321",
 		"check": "astro check",
 		"prebuild": "node scripts/generate-og.mjs",
 		"predev": "node scripts/generate-og.mjs"

@@ -17,7 +17,7 @@ Local development:
 ```bash
 cd site
 bun install
-bun run dev    # http://localhost:4327
+bun run dev    # http://localhost:5321
 ```
 
 ## This repository is generated
